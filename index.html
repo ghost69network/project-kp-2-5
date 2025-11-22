@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Matrix Chat</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/alpinejs" defer></script>
+
+    <script src="./login/login.js"></script>
+    <script src="./sidebar/sidebar.js"></script>
+
+    <link rel="stylesheet" href="./login/login.css">
+    <link rel="stylesheet" href="./sidebar/sidebar.css">
+
+    <style>
+        .chat-container {
+            min-height: 70vh;
+        }
+        .sidebar {
+            min-width: 260px;
+        }
+        .chat-area {
+            flex-grow: 1;
+        }
+        .message-input {
+            min-height: 80px;
+        }
+        .room-list li {
+            padding: 8px;
+            transition: background-color 0.2s;
+        }
+        .room-list li:hover {
+            background-color: #e0e7ff;
+        }
+        .room-list li.active {
+            background-color: #bfdbfe;
+            font-weight: 500;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-100 flex items-center justify-center min-h-screen">
+
+<div
+        x-data="chatApp()"
+        class="chat-container bg-white rounded-2xl shadow-2xl flex w-full max-w-5xl overflow-hidden border border-slate-200"
+>
+
+    <div id="sidebar-container" class="hidden md:block"></div>
+
+    <div class="chat-area p-6 flex flex-col w-full">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h1 class="text-2xl font-semibold text-slate-800">Matrix Chat</h1>
+                <p class="text-sm text-slate-500" x-show="!accessToken">
+                    Увійди в свій Matrix-акаунт, щоб побачити кімнати та спілкуватися.
+                </p>
+                <p class="text-sm text-slate-500" x-show="accessToken">
+                    Логін: <span class="font-mono" x-text="userId"></span>
+                </p>
+            </div>
+        </div>
+
+        <div id="login-container" class="max-w-md"></div>
+
+        <div
+                class="flex-1 mt-6 rounded-xl border border-dashed border-slate-300 flex items-center justify-center text-slate-400 text-sm text-center px-4"
+                x-show="accessToken"
+        >
+            Повідомлення тут не реалізовані в цій роботі.
+            Головне — логін і робота зі списком кімнат.
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // login.html
+        fetch('./login/login.html')
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('login-container').innerHTML = html;
+            })
+            .catch(error => console.error('Error loading login:', error));
+
+        fetch('./sidebar/sidebar.html')
+            .then(response => response.text())
+            .then(html => {
+                document.getElementById('sidebar-container').innerHTML = html;
+            })
+            .catch(error => console.error('Error loading sidebar:', error));
+    });
+
+    function chatApp() {
+        return {
+            username: '',
+            password: '',
+            accessToken: '',
+            userId: '',
+            roomId: '',
+            joinRoomId: '',
+            newRoomName: '',
+            newRoomId: '',
+            rooms: [],
+            messages: [],
+            newMessage: '',
+            inviteUser: '',
+            error: '',
+            lastSyncToken: '',
+
+            login,
+            createRoom,
+            fetchRoomsWithNames,
+
+            switchRoom(roomId) {
+                this.roomId = roomId;
+                this.messages = [];
+                this.fetchMessages();
+            },
+
+            async fetchMessages() {
+                if (!this.accessToken || !this.roomId) return;
+                console.log('fetchMessages for room:', this.roomId);
+            }
+        };
+    }
+</script>
+
+</body>
+</html>
